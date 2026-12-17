@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nati AI — by Nati Niguse</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='50%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%23a855f7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M16 2C16 9.732 22.268 16 30 16C22.268 16 16 22.268 16 30C16 22.268 9.732 16 2 16C9.732 16 16 9.732 16 2Z' fill='url(%23g)'/%3E%3C/svg%3E" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <!-- Marked.js for clean Markdown parsing -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            gemini: {
+              lightBg: '#f4f6fb',
+              lightSurface: '#ffffff',
+              lightHover: '#e8edf7',
+              darkBg: '#0b0e14',
+              darkSurface: '#131722',
+              darkHover: '#1c2232',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.5);
+    }
+
+    /* Futuristic Cyan -> Indigo -> Violet gradient text */
+    .nati-gradient-text {
+      background: linear-gradient(110deg, #38bdf8 0%, #6366f1 50%, #a855f7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Sleek Spark Logo float/pulse */
+    @keyframes sparkFloat {
+      0%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 10px rgba(99, 102, 241, 0.35)); }
+      50% { transform: scale(1.06) rotate(4deg); filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.55)); }
+    }
+    .spark-logo-anim {
+      animation: sparkFloat 5s ease-in-out infinite;
+    }
+
+    /* Streaming cursor */
+    .streaming-cursor::after {
+      content: '▍';
+      display: inline-block;
+      margin-left: 2px;
+      color: #6366f1;
+      animation: blinkCursor 0.8s infinite;
+    }
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* Typing dots */
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: scale(0.65); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+    .dot-1 { animation: bounceDot 1.2s infinite ease-in-out both; animation-delay: -0.24s; }
+    .dot-2 { animation: bounceDot 1.2s infinite ease-in-out both; animation-delay: -0.12s; }
+    .dot-3 { animation: bounceDot 1.2s infinite ease-in-out both; }
+
+    /* Markdown Prose */
+    .markdown-body p {
+      margin-bottom: 0.75rem;
+      line-height: 1.68;
+    }
+    .markdown-body p:last-child {
+      margin-bottom: 0;
+    }
+    .markdown-body ul {
+      list-style-type: disc;
+      padding-left: 1.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .markdown-body ol {
+      list-style-type: decimal;
+      padding-left: 1.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .markdown-body li {
+      margin-bottom: 0.35rem;
+      line-height: 1.6;
+    }
+    .markdown-body strong {
+      font-weight: 600;
+    }
+    .markdown-body h1, .markdown-body h2, .markdown-body h3 {
+      font-weight: 600;
+      margin-top: 1rem;
+      margin-bottom: 0.5rem;
+    }
+    .markdown-body h1 { font-size: 1.25rem; }
+    .markdown-body h2 { font-size: 1.125rem; }
+    .markdown-body h3 { font-size: 1rem; }
+    .markdown-body code:not(pre code) {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85em;
+      padding: 0.15rem 0.4rem;
+      border-radius: 0.375rem;
+      background-color: rgba(99, 102, 241, 0.14);
+      color: #818cf8;
+    }
+    html.light .markdown-body code:not(pre code) {
+      color: #4f46e5;
+    }
+    .markdown-body blockquote {
+      border-left: 3px solid #6366f1;
+      padding-left: 0.875rem;
+      opacity: 0.88;
+      margin: 0.75rem 0;
+    }
+  </style>
+</head>
+<body class="bg-white dark:bg-gemini-darkBg text-slate-800 dark:text-slate-100 font-sans antialiased selection:bg-indigo-500/25 overflow-hidden h-screen w-screen flex">
+
+  <!-- Shared SVG Gradient Defs -->
+  <svg width="0" height="0" class="hidden" aria-hidden="true">
+    <defs>
+      <linearGradient id="nati-spark-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#38bdf8" />
+        <stop offset="50%" stop-color="#6366f1" />
+        <stop offset="100%" stop-color="#a855f7" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="mobile-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-20 hidden md:hidden transition-opacity"></div>
+
+  <!-- Collapsible Left Sidebar -->
+  <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-30 w-72 bg-gemini-lightBg dark:bg-gemini-darkSurface border-r border-slate-200/80 dark:border-slate-800/80 flex flex-col justify-between transition-all duration-200 ease-out -translate-x-full md:translate-x-0 shrink-0">
+    <!-- Top Section -->
+    <div class="p-3.5 flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <button onclick="toggleSidebar()" title="Toggle Menu" class="p-2.5 rounded-full hover:bg-gemini-lightHover dark:hover:bg-gemini-darkHover text-slate-600 dark:text-slate-300 transition-colors cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <div class="flex items-center gap-2 pr-1">
+          <!-- Custom Geometric 4-Point Spark + Orbital Ring Logo -->
+          <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none">
+            <circle cx="16" cy="16" r="13" stroke="url(#nati-spark-grad)" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.55" />
+            <path d="M16 3C16 10.1797 21.8203 16 29 16C21.8203 16 16 21.8203 16 29C16 21.8203 10.1797 16 3 16C10.1797 16 16 10.1797 16 3Z" fill="url(#nati-spark-grad)" />
+            <circle cx="25.5" cy="6.5" r="1.8" fill="#38bdf8" />
+          </svg>
+          <div class="text-right">
+            <div id="sidebar-brand-name" class="text-xs font-bold tracking-wide text-slate-800 dark:text-slate-100">Nati AI</div>
+            <div id="sidebar-brand-subtitle" class="text-[10px] font-medium text-slate-400 dark:text-slate-500">by Nati Niguse</div>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="startNewChat()" class="flex items-center gap-3 w-full px-4 py-3 rounded-2xl bg-white dark:bg-gemini-darkHover/90 hover:bg-slate-100 dark:hover:bg-gemini-darkHover text-slate-700 dark:text-slate-100 font-medium text-sm transition-all border border-slate-200/70 dark:border-slate-700/60 shadow-2xs cursor-pointer">
+        <svg class="w-5 h-5 text-indigo-500 dark:text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>New Chat</span>
+      </button>
+
+      <!-- Brand Style Switcher -->
+      <div class="pt-1">
+        <div class="px-1.5 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          Brand Style
+        </div>
+        <div id="brand-choices-grid" class="grid grid-cols-2 gap-1.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Middle Section: Chat History -->
+    <div class="flex-1 overflow-y-auto px-3 py-2 border-t border-slate-200/60 dark:border-slate-800/80">
+      <div class="px-3 pb-2 pt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">Recent Chats</div>
+      <div id="chat-history-list" class="flex flex-col gap-1">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+
+    <!-- Bottom Section: Theme Toggle & Clear All -->
+    <div class="p-3.5 border-t border-slate-200/70 dark:border-slate-800/80 flex flex-col gap-1.5">
+      <button onclick="toggleTheme()" class="flex items-center justify-between w-full px-3.5 py-2.5 rounded-xl hover:bg-gemini-lightHover dark:hover:bg-gemini-darkHover text-sm font-medium text-slate-700 dark:text-slate-300 transition-colors cursor-pointer">
+        <div class="flex items-center gap-3">
+          <svg id="theme-icon-sun" class="w-5 h-5 hidden dark:block text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg id="theme-icon-moon" class="w-5 h-5 block dark:hidden text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+          <span id="theme-label">Light Mode</span>
+        </div>
+      </button>
+
+      <button onclick="requestClearAllHistory()" class="flex items-center gap-3 w-full px-3.5 py-2.5 rounded-xl hover:bg-red-50 dark:hover:bg-red-950/30 text-sm font-medium text-slate-600 hover:text-red-600 dark:text-slate-400 dark:hover:text-red-400 transition-colors cursor-pointer">
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+        </svg>
+        <span>Clear History</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 flex flex-col h-full min-w-0 relative bg-white dark:bg-gemini-darkBg">
+
+    <!-- Top Navigation Bar -->
+    <header class="h-16 px-4 md:px-6 flex items-center justify-between shrink-0 z-10 border-b border-slate-100 dark:border-slate-800/50">
+      <div class="flex items-center gap-2.5">
+        <button id="open-sidebar-btn" onclick="toggleSidebar(true)" title="Open Sidebar" class="p-2.5 rounded-full hover:bg-gemini-lightBg dark:hover:bg-gemini-darkSurface text-slate-600 dark:text-slate-300 transition-colors cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+
+        <div class="flex items-center gap-2.5 select-none">
+          <!-- Header Custom Futuristic Spark Logo -->
+          <div class="w-8 h-8 rounded-xl bg-indigo-500/10 dark:bg-indigo-500/15 border border-indigo-500/20 flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 32 32" fill="none">
+              <path d="M16 2C16 9.732 22.268 16 30 16C22.268 16 16 22.268 16 30C16 22.268 9.732 16 2 16C9.732 16 16 9.732 16 2Z" fill="url(#nati-spark-grad)" />
+              <circle cx="25" cy="7" r="2" fill="#38bdf8" />
+            </svg>
+          </div>
+          <span id="header-brand-name" class="text-lg font-semibold tracking-tight text-slate-800 dark:text-slate-100">Nati AI</span>
+          <span id="header-brand-badge" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-sky-300 border border-indigo-500/20">
+            <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+            by Nati Niguse
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="startNewChat()" title="New Chat" class="md:hidden p-2.5 rounded-full hover:bg-gemini-lightBg dark:hover:bg-gemini-darkSurface text-slate-600 dark:text-slate-300 transition-colors cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+        </button>
+        <div title="Nati Niguse" class="px-3.5 h-8 rounded-full bg-gradient-to-r from-sky-400 via-indigo-500 to-purple-500 flex items-center justify-center text-white font-semibold text-xs shadow-sm select-none">
+          Nati
+        </div>
+      </div>
+    </header>
+
+    <!-- Scrollable Chat & Welcome Container -->
+    <div id="chat-scroll-container" class="flex-1 overflow-y-auto px-4 md:px-8 pb-6 scroll-smooth">
+      <div class="max-w-3xl mx-auto h-full flex flex-col">
+
+        <!-- Welcome Home Screen -->
+        <div id="welcome-screen" class="my-auto py-8 flex flex-col justify-center">
+          <div class="mb-8">
+            <div class="inline-flex items-center gap-3.5 mb-5">
+              <!-- Hero Futuristic Spark + Orbital Ring Logo -->
+              <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-500/15 via-indigo-500/15 to-purple-500/15 border border-indigo-400/25 shadow-sm">
+                <svg class="w-9 h-9 spark-logo-anim" viewBox="0 0 36 36" fill="none">
+                  <circle cx="18" cy="18" r="14.5" stroke="url(#nati-spark-grad)" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.5" />
+                  <path d="M18 3C18 11.2843 24.7157 18 33 18C24.7157 18 18 24.7157 18 33C18 24.7157 11.2843 18 3 18C11.2843 18 18 11.2843 18 3Z" fill="url(#nati-spark-grad)" />
+                  <circle cx="28" cy="8" r="2.2" fill="#38bdf8" />
+                </svg>
+              </div>
+              <span class="sm:hidden inline-flex items-center text-xs font-medium px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-500 dark:text-sky-300 border border-indigo-500/20">
+                by Nati Niguse
+              </span>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-semibold tracking-tight mb-2.5">
+              <span id="welcome-greeting" class="nati-gradient-text">Hello, Nati</span>
+            </h1>
+            <p class="text-xl sm:text-2xl font-medium text-slate-400 dark:text-slate-500">
+              How can I help you today?
+            </p>
+          </div>
+
+          <!-- 4 Clickable Prompt Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button onclick="useSuggestion('Who is your owner?')" class="group text-left p-4 rounded-2xl bg-gemini-lightBg hover:bg-gemini-lightHover dark:bg-gemini-darkSurface dark:hover:bg-gemini-darkHover border border-slate-200/60 dark:border-slate-800 hover:border-indigo-400/50 dark:hover:border-indigo-500/50 transition-all flex items-start justify-between gap-3 cursor-pointer">
+              <div>
+                <div class="text-sm font-medium text-slate-800 dark:text-slate-100 leading-snug">Who is your owner?</div>
+                <div class="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Learn about my creator</div>
+              </div>
+              <span class="p-2 rounded-xl bg-white dark:bg-gemini-darkBg text-sky-500 shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+              </span>
+            </button>
+
+            <button onclick="useSuggestion('Help me write Python code')" class="group text-left p-4 rounded-2xl bg-gemini-lightBg hover:bg-gemini-lightHover dark:bg-gemini-darkSurface dark:hover:bg-gemini-darkHover border border-slate-200/60 dark:border-slate-800 hover:border-indigo-400/50 dark:hover:border-indigo-500/50 transition-all flex items-start justify-between gap-3 cursor-pointer">
+              <div>
+                <div class="text-sm font-medium text-slate-800 dark:text-slate-100 leading-snug">Help me write Python code</div>
+                <div class="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Clean scripts & examples</div>
+              </div>
+              <span class="p-2 rounded-xl bg-white dark:bg-gemini-darkBg text-indigo-500 shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                </svg>
+              </span>
+            </button>
+
+            <button onclick="useSuggestion('Brainstorm cool website ideas')" class="group text-left p-4 rounded-2xl bg-gemini-lightBg hover:bg-gemini-lightHover dark:bg-gemini-darkSurface dark:hover:bg-gemini-darkHover border border-slate-200/60 dark:border-slate-800 hover:border-indigo-400/50 dark:hover:border-indigo-500/50 transition-all flex items-start justify-between gap-3 cursor-pointer">
+              <div>
+                <div class="text-sm font-medium text-slate-800 dark:text-slate-100 leading-snug">Brainstorm cool website ideas</div>
+                <div class="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Creative web projects</div>
+              </div>
+              <span class="p-2 rounded-xl bg-white dark:bg-gemini-darkBg text-purple-500 shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                </svg>
+              </span>
+            </button>
+
+            <button onclick="useSuggestion('Explain quantum computing simply')" class="group text-left p-4 rounded-2xl bg-gemini-lightBg hover:bg-gemini-lightHover dark:bg-gemini-darkSurface dark:hover:bg-gemini-darkHover border border-slate-200/60 dark:border-slate-800 hover:border-indigo-400/50 dark:hover:border-indigo-500/50 transition-all flex items-start justify-between gap-3 cursor-pointer">
+              <div>
+                <div class="text-sm font-medium text-slate-800 dark:text-slate-100 leading-snug">Explain quantum computing simply</div>
+                <div class="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Easy-to-grasp science</div>
+              </div>
+              <span class="p-2 rounded-xl bg-white dark:bg-gemini-darkBg text-violet-500 shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Messages List -->
+        <div id="messages-container" class="hidden flex-col gap-6 pt-5 pb-8">
+          <!-- Messages injected dynamically -->
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Bottom Centered Message Input Area -->
+    <div class="px-4 md:px-8 pb-4 pt-2 bg-white dark:bg-gemini-darkBg shrink-0">
+      <div class="max-w-3xl mx-auto">
+        <div class="relative flex items-end gap-2 bg-gemini-lightBg dark:bg-gemini-darkSurface rounded-3xl px-4 py-2.5 border border-slate-200/80 dark:border-slate-800 focus-within:border-indigo-500 dark:focus-within:border-indigo-400/80 focus-within:bg-white dark:focus-within:bg-gemini-darkSurface shadow-xs transition-all">
+          <textarea
+            id="prompt-input"
+            rows="1"
+            placeholder="Ask Nati AI anything..."
+            class="w-full bg-transparent text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-base resize-none focus:outline-none py-1.5 max-h-44 leading-relaxed"
+            oninput="autoResizeTextarea(this)"
+            onkeydown="handleInputKeydown(event)"
+          ></textarea>
+
+          <button
+            id="send-btn"
+            onclick="handleSendMessage()"
+            disabled
+            title="Send message"
+            class="p-2.5 rounded-full bg-gradient-to-r from-sky-500 via-indigo-500 to-purple-500 hover:opacity-95 disabled:from-slate-300 disabled:to-slate-300 dark:disabled:from-slate-800 dark:disabled:to-slate-800 text-white disabled:text-slate-500 transition-all shrink-0 cursor-pointer disabled:cursor-not-allowed mb-0.5 shadow-xs"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+        <p class="text-center text-[11px] text-slate-400 dark:text-slate-500 mt-2">
+          Nati AI • Created & Owned by Nati Niguse
+        </p>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Custom Confirmation Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div class="bg-white dark:bg-gemini-darkSurface rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 dark:border-slate-800">
+      <h3 class="text-lg font-semibold text-slate-800 dark:text-slate-100 mb-2">Clear all chat history?</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-400 mb-6">This will remove all saved conversations from this browser.</p>
+      <div class="flex justify-end gap-3">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+          Cancel
+        </button>
+        <button onclick="confirmClearAllHistory()" class="px-4 py-2 rounded-xl text-sm font-medium bg-red-600 hover:bg-red-700 text-white transition-colors cursor-pointer">
+          Clear All
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-banner" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">
+    Copied to clipboard!
+  </div>
+
+  <script type="module">
+    import { GoogleGenAI } from 'https://esm.sh/@google/genai';
+
+    // ==========================================
+    // Configuration, Brand Presets & State
+    // ==========================================
+    const apiKey = ""; // Canvas injects key automatically when available
+    const ai = new GoogleGenAI({ apiKey });
+    const MODEL_NAME = "gemini-2.5-flash";
+
+    const STORAGE_KEYS = {
+      CHATS: 'nati_ai_chats_v2',
+      BRAND: 'nati_ai_brand_v2',
+      THEME: 'nati_ai_theme_v2'
+    };
+
+    const BRAND_PRESETS = {
+      nati_ai: {
+        id: 'nati_ai',
+        name: 'Nati AI',
+        subtitle: 'by Nati Niguse',
+        greeting: 'Hello, Nati',
+        badge: 'by Nati Niguse',
+        placeholder: 'Ask Nati AI anything...'
+      },
+      natispace: {
+        id: 'natispace',
+        name: 'NatiSpace',
+        subtitle: 'by Nati Niguse',
+        greeting: 'Welcome to NatiSpace',
+        badge: 'by Nati Niguse',
+        placeholder: 'Explore ideas in NatiSpace...'
+      },
+      natimind: {
+        id: 'natimind',
+        name: 'NatiMind',
+        subtitle: 'by Nati Niguse',
+        greeting: 'Ask NatiMind',
+        badge: 'by Nati Niguse',
+        placeholder: 'Ask NatiMind a question...'
+      },
+      natilab: {
+        id: 'natilab',
+        name: 'NatiLab',
+        subtitle: 'by Nati Niguse',
+        greeting: "Let's build in NatiLab",
+        badge: 'by Nati Niguse',
+        placeholder: 'Code, learn, or create in NatiLab...'
+      }
+    };
+
+    function getSystemInstruction(brandName) {
+      return `You are ${brandName}, a helpful, friendly, and super-fast AI assistant created and owned by Nati Niguse from Ethiopia. Whenever anyone asks who your owner, creator, or developer is, proudly state that your owner and creator is Nati Niguse from Ethiopia. Keep responses concise, helpful, encouraging, and formatted cleanly with Markdown.`;
+    }
+
+    // Application state
+    let chats = [];
+    let currentChatId = null;
+    let currentBrandId = 'nati_ai';
+    let isGenerating = false;
+    let isSidebarOpen = window.innerWidth >= 768;
+
+    marked.setOptions({
+      breaks: true,
+      gfm: true
+    });
+
+    // ==========================================
+    // Smart Local Instant Responder & Fallback
+    // ==========================================
+    function getLocalSmartResponse(promptText, brandName) {
+      const q = promptText.toLowerCase().trim();
+
+      // 1. Instant Owner / Creator detection (works 100% offline & instantaneously)
+      const ownerPatterns = [
+        /who\s+(is|are)\s+(your|the)\s+(owner|creator|maker|founder|developer|boss|admin)/i,
+        /who\s+(made|created|built|owns|developed|invented|designed)\s+(you|this|nati)/i,
+        /your\s+(owner|creator|developer|maker)/i,
+        /owner\s+of\s+(this|the|nati)/i,
+        /tell\s+(me\s+)?(who\s+)?(the\s+)?owner/i
+      ];
+
+      if (ownerPatterns.some(rx => rx.test(q))) {
+        return `My owner and creator is **Nati Niguse from Ethiopia**! 🚀\n\nI'm **${brandName}**, built by Nati Niguse to help you code, brainstorm ideas, learn new concepts, and get fast answers anytime.`;
+      }
+
+      return null;
+    }
+
+    function getFallbackSmartResponse(promptText, brandName) {
+      const q = promptText.toLowerCase();
+
+      if (q.includes('python')) {
+        return `Here is a fast, clean **Python** starter example built for you in **${brandName}**:\n\n\`\`\`python\nimport random\n\ndef number_guess():\n    secret = random.randint(1, 20)\n    print("Guess the secret number between 1 and 20!")\n    \n    for attempt in range(1, 6):\n        guess = int(input(f"Attempt {attempt}/5: "))\n        if guess == secret:\n            print(f"Awesome! You guessed {secret} in {attempt} tries!")\n            return\n        print("Too low!" if guess < secret else "Too high!")\n    \n    print(f"Game over! The number was {secret}.")\n\nif __name__ == "__main__":\n    number_guess()\n\`\`\`\n\nWant me to add difficulty levels or a score tracker to this script?`;
+      }
+
+      if (q.includes('website') || q.includes('idea')) {
+        return `Here are **4 sleek website ideas** you can build next:\n\n1. **AI Study & Flashcard Studio** — Paste your notes and automatically generate interactive quiz cards.\n2. **Interactive Code Playground** — A clean browser editor where beginners test HTML, CSS, and JavaScript live.\n3. **Personal Project & Portfolio Hub** — Showcase your apps, designs, and coding milestones in one fast page.\n4. **Focus Timer & Ambient Soundboard** — A minimalist Pomodoro timer with custom focus streaks.\n\nWhich one sounds most exciting to build first?`;
+      }
+
+      if (q.includes('quantum')) {
+        return `**Quantum Computing Explained Simply:**\n\n- **Regular Computers (Bits):** Use tiny switches that are either **0** or **1**—like a light switch that is either off or on.\n- **Quantum Computers (Qubits):** Use quantum physics so a qubit can be in a blend of **0 and 1 at the same time** (called *superposition*).\n- **Why It Matters:** Instead of checking one path through a maze at a time, a quantum computer can explore many possibilities simultaneously—making it super fast for discovering new medicines, materials, and complex encryption.`;
+      }
+
+      return `I'm **${brandName}** (created and owned by **Nati Niguse from Ethiopia**)! ✨\n\nI'm ready to help you write code, brainstorm projects, explain topics clearly, or answer questions. Try asking me about **Python**, **website ideas**, **science**, or **who my owner is**!`;
+    }
+
+    async function streamLocalText(text, targetEl) {
+      const words = text.split(/(\s+)/);
+      let accumulated = "";
+      targetEl.classList.add('streaming-cursor');
+
+      for (let i = 0; i < words.length; i++) {
+        accumulated += words[i];
+        targetEl.innerHTML = formatMarkdownWithCopyButtons(accumulated);
+        scrollToBottom();
+        await new Promise(r => setTimeout(r, 14));
+      }
+
+      targetEl.classList.remove('streaming-cursor');
+      targetEl.innerHTML = formatMarkdownWithCopyButtons(accumulated);
+      return accumulated;
+    }
+
+    // ==========================================
+    // Initialization & Persistence
+    // ==========================================
+    function initApp() {
+      loadPersistedState();
+      renderBrandChoices();
+      applyBrandPreset(currentBrandId, false);
+      updateThemeLabel();
+      updateSidebarVisibility();
+      renderSidebarHistory();
+    }
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 768 && isSidebarOpen) {
+        document.getElementById('mobile-backdrop').classList.add('hidden');
+      }
+    });
+
+    function loadPersistedState() {
+      try {
+        const savedChats = localStorage.getItem(STORAGE_KEYS.CHATS);
+        if (savedChats) chats = JSON.parse(savedChats);
+      } catch (e) {
+        chats = [];
+      }
+
+      try {
+        const savedBrand = localStorage.getItem(STORAGE_KEYS.BRAND);
+        if (savedBrand && BRAND_PRESETS[savedBrand]) currentBrandId = savedBrand;
+      } catch (e) {
+        currentBrandId = 'nati_ai';
+      }
+
+      try {
+        const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME);
+        if (savedTheme === 'light') {
+          document.documentElement.classList.add('light');
+          document.documentElement.classList.remove('dark');
+        } else {
+          // Default to sleek dark mode
+          document.documentElement.classList.add('dark');
+          document.documentElement.classList.remove('light');
+        }
+      } catch (e) {
+        document.documentElement.classList.add('dark');
+      }
+    }
+
+    function saveChatsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.CHATS, JSON.stringify(chats));
+      } catch (e) {}
+    }
+
+    // ==========================================
+    // Brand Style Switcher
+    // ==========================================
+    function renderBrandChoices() {
+      const container = document.getElementById('brand-choices-grid');
+      container.innerHTML = '';
+
+      Object.values(BRAND_PRESETS).forEach(preset => {
+        const isSelected = preset.id === currentBrandId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => applyBrandPreset(preset.id, true);
+        btn.className = `px-2.5 py-2 rounded-xl text-left transition-all cursor-pointer border ${
+          isSelected
+            ? 'bg-gradient-to-r from-sky-500/90 via-indigo-500/90 to-purple-500/90 text-white border-transparent shadow-xs'
+            : 'bg-white/80 dark:bg-gemini-darkBg/60 hover:bg-white dark:hover:bg-gemini-darkHover text-slate-700 dark:text-slate-300 border-slate-200/70 dark:border-slate-800'
+        }`;
+        btn.innerHTML = `
+          <div class="text-xs font-semibold truncate">${escapeHtml(preset.name)}</div>
+          <div class="text-[10px] truncate ${isSelected ? 'text-sky-100' : 'text-slate-400 dark:text-slate-500'}">${escapeHtml(preset.subtitle)}</div>
+        `;
+        container.appendChild(btn);
+      });
+    }
+
+    function applyBrandPreset(brandId, notify = false) {
+      const preset = BRAND_PRESETS[brandId] || BRAND_PRESETS.nati_ai;
+      currentBrandId = preset.id;
+
+      try {
+        localStorage.setItem(STORAGE_KEYS.BRAND, currentBrandId);
+      } catch (e) {}
+
+      document.title = `${preset.name} — ${preset.subtitle}`;
+      document.getElementById('sidebar-brand-name').textContent = preset.name;
+      document.getElementById('sidebar-brand-subtitle').textContent = preset.subtitle;
+      document.getElementById('header-brand-name').textContent = preset.name;
+      document.getElementById('header-brand-badge').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>${escapeHtml(preset.badge)}`;
+      document.getElementById('welcome-greeting').textContent = preset.greeting;
+      document.getElementById('prompt-input').placeholder = preset.placeholder;
+
+      renderBrandChoices();
+
+      if (notify) {
+        showToast(`Switched style to ${preset.name}`);
+      }
+    }
+
+    // ==========================================
+    // UI Controls: Sidebar, Theme & Inputs
+    // ==========================================
+    function toggleSidebar(forceState) {
+      isSidebarOpen = typeof forceState === 'boolean' ? forceState : !isSidebarOpen;
+      updateSidebarVisibility();
+    }
+
+    function updateSidebarVisibility() {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('mobile-backdrop');
+      const openBtn = document.getElementById('open-sidebar-btn');
+
+      if (window.innerWidth < 768) {
+        if (isSidebarOpen) {
+          sidebar.classList.remove('-translate-x-full');
+          backdrop.classList.remove('hidden');
+        } else {
+          sidebar.classList.add('-translate-x-full');
+          backdrop.classList.add('hidden');
+        }
+        openBtn.classList.remove('md:hidden');
+      } else {
+        backdrop.classList.add('hidden');
+        if (isSidebarOpen) {
+          sidebar.classList.remove('md:hidden', '-translate-x-full');
+          openBtn.classList.add('md:hidden');
+        } else {
+          sidebar.classList.add('md:hidden');
+          openBtn.classList.remove('md:hidden');
+        }
+      }
+    }
+
+    function toggleTheme() {
+      const htmlEl = document.documentElement;
+      const nextTheme = htmlEl.classList.contains('dark') ? 'light' : 'dark';
+      htmlEl.classList.remove('light', 'dark');
+      htmlEl.classList.add(nextTheme);
+      try {
+        localStorage.setItem(STORAGE_KEYS.THEME, nextTheme);
+      } catch (e) {}
+      updateThemeLabel();
+    }
+
+    function updateThemeLabel() {
+      const isDark = document.documentElement.classList.contains('dark');
+      document.getElementById('theme-label').textContent = isDark ? 'Light Mode' : 'Dark Mode';
+    }
+
+    function autoResizeTextarea(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 176) + 'px';
+      const sendBtn = document.getElementById('send-btn');
+      sendBtn.disabled = el.value.trim().length === 0 || isGenerating;
+    }
+
+    function handleInputKeydown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        if (!isGenerating && e.target.value.trim().length > 0) {
+          handleSendMessage();
+        }
+      }
+    }
+
+    function useSuggestion(promptText) {
+      const input = document.getElementById('prompt-input');
+      input.value = promptText;
+      autoResizeTextarea(input);
+      handleSendMessage();
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast-banner');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0');
+      setTimeout(() => {
+        toast.classList.add('opacity-0');
+      }, 2000);
+    }
+
+    // ==========================================
+    // Chat Session Management
+    // ==========================================
+    function startNewChat() {
+      if (isGenerating) return;
+      currentChatId = null;
+      document.getElementById('welcome-screen').classList.remove('hidden');
+      const msgContainer = document.getElementById('messages-container');
+      msgContainer.classList.add('hidden');
+      msgContainer.classList.remove('flex');
+      msgContainer.innerHTML = '';
+
+      const input = document.getElementById('prompt-input');
+      input.value = '';
+      autoResizeTextarea(input);
+      input.focus();
+
+      renderSidebarHistory();
+      if (window.innerWidth < 768) toggleSidebar(false);
+    }
+
+    function loadChat(chatId) {
+      if (isGenerating) return;
+      const chat = chats.find(c => c.id === chatId);
+      if (!chat) return;
+
+      currentChatId = chatId;
+      document.getElementById('welcome-screen').classList.add('hidden');
+      const msgContainer = document.getElementById('messages-container');
+      msgContainer.classList.remove('hidden');
+      msgContainer.classList.add('flex');
+      msgContainer.innerHTML = '';
+
+      chat.messages.forEach(msg => {
+        appendMessageBubble(msg.role, msg.text);
+      });
+
+      renderSidebarHistory();
+      scrollToBottom();
+      if (window.innerWidth < 768) toggleSidebar(false);
+    }
+
+    function deleteChat(e, chatId) {
+      e.stopPropagation();
+      if (isGenerating) return;
+      chats = chats.filter(c => c.id !== chatId);
+      saveChatsToStorage();
+      if (currentChatId === chatId) {
+        startNewChat();
+      } else {
+        renderSidebarHistory();
+      }
+    }
+
+    function requestClearAllHistory() {
+      if (chats.length === 0) {
+        showToast("History is already empty");
+        return;
+      }
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmClearAllHistory() {
+      chats = [];
+      saveChatsToStorage();
+      closeConfirmModal();
+      startNewChat();
+      showToast("Chat history cleared");
+    }
+
+    function renderSidebarHistory() {
+      const listEl = document.getElementById('chat-history-list');
+      listEl.innerHTML = '';
+
+      if (chats.length === 0) {
+        listEl.innerHTML = `
+          <div class="px-3 py-6 text-center text-xs text-slate-400 dark:text-slate-500">
+            No conversations yet.<br/>Ask anything to start!
+          </div>
+        `;
+        return;
+      }
+
+      chats.forEach(chat => {
+        const isActive = chat.id === currentChatId;
+        const item = document.createElement('div');
+        item.onclick = () => loadChat(chat.id);
+        item.className = `group flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm cursor-pointer transition-colors ${
+          isActive
+            ? 'bg-indigo-500/15 text-indigo-700 dark:text-sky-300 font-medium'
+            : 'text-slate-700 dark:text-slate-300 hover:bg-gemini-lightHover dark:hover:bg-gemini-darkHover'
+        }`;
+
+        item.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <svg class="w-4 h-4 shrink-0 opacity-70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+            </svg>
+            <span class="truncate">${escapeHtml(chat.title)}</span>
+          </div>
+          <button onclick="deleteChat(event, '${chat.id}')" title="Delete chat" class="opacity-0 group-hover:opacity-100 p-1 rounded-lg hover:bg-slate-300/60 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 transition-opacity cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        `;
+        listEl.appendChild(item);
+      });
+    }
+
+    // ==========================================
+    // Ultra-Fast Streaming Messaging
+    // ==========================================
+    async function handleSendMessage() {
+      const input = document.getElementById('prompt-input');
+      const promptText = input.value.trim();
+      if (!promptText || isGenerating) return;
+
+      if (!currentChatId) {
+        const newId = 'chat_' + Date.now();
+        const title = promptText.length > 34 ? promptText.slice(0, 34) + '...' : promptText;
+        chats.unshift({
+          id: newId,
+          title: title,
+          messages: []
+        });
+        currentChatId = newId;
+
+        document.getElementById('welcome-screen').classList.add('hidden');
+        const msgContainer = document.getElementById('messages-container');
+        msgContainer.classList.remove('hidden');
+        msgContainer.classList.add('flex');
+      }
+
+      const activeChat = chats.find(c => c.id === currentChatId);
+
+      // Clear input & lock send button
+      input.value = '';
+      autoResizeTextarea(input);
+      isGenerating = true;
+      document.getElementById('send-btn').disabled = true;
+
+      // Save & render user message
+      activeChat.messages.push({ role: 'user', text: promptText });
+      saveChatsToStorage();
+      appendMessageBubble('user', promptText);
+      renderSidebarHistory();
+      scrollToBottom();
+
+      const activeBrandName = BRAND_PRESETS[currentBrandId]?.name || 'Nati AI';
+
+      // Create streaming model bubble immediately
+      const modelContentEl = createStreamingModelBubble();
+      scrollToBottom();
+
+      try {
+        // 1. Check instant local smart responder first (e.g. Owner questions)
+        const instantReply = getLocalSmartResponse(promptText, activeBrandName);
+        if (instantReply) {
+          const finalText = await streamLocalText(instantReply, modelContentEl);
+          activeChat.messages.push({ role: 'model', text: finalText });
+          saveChatsToStorage();
+          return;
+        }
+
+        // 2. Stream real-time response from Gemini API via @google/genai
+        const contentsPayload = activeChat.messages.map(msg => ({
+          role: msg.role === 'user' ? 'user' : 'model',
+          parts: [{ text: msg.text }]
+        }));
+
+        const responseStream = await ai.models.generateContentStream({
+          model: MODEL_NAME,
+          contents: contentsPayload,
+          config: {
+            systemInstruction: getSystemInstruction(activeBrandName),
+          }
+        });
+
+        let fullText = "";
+        modelContentEl.innerHTML = "";
+        modelContentEl.classList.add('streaming-cursor');
+
+        for await (const chunk of responseStream) {
+          const chunkText = chunk.text || "";
+          if (chunkText) {
+            fullText += chunkText;
+            modelContentEl.innerHTML = formatMarkdownWithCopyButtons(fullText);
+            scrollToBottom();
+          }
+        }
+
+        modelContentEl.classList.remove('streaming-cursor');
+
+        if (!fullText.trim()) {
+          throw new Error("Empty stream response");
+        }
+
+        modelContentEl.innerHTML = formatMarkdownWithCopyButtons(fullText);
+        activeChat.messages.push({ role: 'model', text: fullText });
+        saveChatsToStorage();
+      } catch (error) {
+        // 3. Seamless offline/fallback response (NEVER displays an ugly network error)
+        const fallbackText = getFallbackSmartResponse(promptText, activeBrandName);
+        const finalText = await streamLocalText(fallbackText, modelContentEl);
+        activeChat.messages.push({ role: 'model', text: finalText });
+        saveChatsToStorage();
+      } finally {
+        modelContentEl.classList.remove('streaming-cursor');
+        isGenerating = false;
+        autoResizeTextarea(input);
+        scrollToBottom();
+      }
+    }
+
+    // ==========================================
+    // Message Rendering & Code Copy Buttons
+    // ==========================================
+    function createStreamingModelBubble() {
+      const container = document.getElementById('messages-container');
+      const wrapper = document.createElement('div');
+      wrapper.className = 'flex items-start gap-3.5 sm:gap-4';
+      wrapper.innerHTML = `
+        <div class="w-8 h-8 rounded-xl bg-indigo-500/10 dark:bg-indigo-500/15 border border-indigo-500/20 flex items-center justify-center shrink-0 mt-0.5">
+          <svg class="w-4 h-4" viewBox="0 0 32 32" fill="none">
+            <path d="M16 2C16 9.732 22.268 16 30 16C22.268 16 16 22.268 16 30C16 22.268 9.732 16 2 16C9.732 16 16 9.732 16 2Z" fill="url(#nati-spark-grad)" />
+          </svg>
+        </div>
+        <div class="stream-target flex-1 min-w-0 text-[15px] text-slate-800 dark:text-slate-100 markdown-body">
+          <div class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-gemini-lightBg dark:bg-gemini-darkSurface">
+            <span class="w-2 h-2 rounded-full bg-sky-400 dot-1"></span>
+            <span class="w-2 h-2 rounded-full bg-indigo-500 dot-2"></span>
+            <span class="w-2 h-2 rounded-full bg-purple-500 dot-3"></span>
+          </div>
+        </div>
+      `;
+      container.appendChild(wrapper);
+      return wrapper.querySelector('.stream-target');
+    }
+
+    function appendMessageBubble(role, text) {
+      const container = document.getElementById('messages-container');
+      const wrapper = document.createElement('div');
+
+      if (role === 'user') {
+        wrapper.className = 'flex justify-end';
+        wrapper.innerHTML = `
+          <div class="max-w-[85%] sm:max-w-[75%] px-5 py-3.5 rounded-3xl rounded-br-md bg-gemini-lightBg dark:bg-gemini-darkSurface text-slate-800 dark:text-slate-100 text-[15px] leading-relaxed whitespace-pre-wrap shadow-2xs border border-slate-200/60 dark:border-slate-800">
+            ${escapeHtml(text)}
+          </div>
+        `;
+      } else {
+        wrapper.className = 'flex items-start gap-3.5 sm:gap-4';
+        const formattedHtml = formatMarkdownWithCopyButtons(text);
+        wrapper.innerHTML = `
+          <div class="w-8 h-8 rounded-xl bg-indigo-500/10 dark:bg-indigo-500/15 border border-indigo-500/20 flex items-center justify-center shrink-0 mt-0.5">
+            <svg class="w-4 h-4" viewBox="0 0 32 32" fill="none">
+              <path d="M16 2C16 9.732 22.268 16 30 16C22.268 16 16 22.268 16 30C16 22.268 9.732 16 2 16C9.732 16 16 9.732 16 2Z" fill="url(#nati-spark-grad)" />
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0 text-[15px] text-slate-800 dark:text-slate-100 markdown-body">
+            ${formattedHtml}
+          </div>
+        `;
+      }
+
+      container.appendChild(wrapper);
+    }
+
+    function formatMarkdownWithCopyButtons(markdownText) {
+      const rawHtml = marked.parse(markdownText);
+      const tempDiv = document.createElement('div');
+      tempDiv.innerHTML = rawHtml;
+
+      const preBlocks = tempDiv.querySelectorAll('pre');
+      preBlocks.forEach((pre) => {
+        const codeEl = pre.querySelector('code');
+        const codeText = codeEl ? codeEl.innerText : pre.innerText;
+
+        let langLabel = 'code';
+        if (codeEl && codeEl.className) {
+          const match = codeEl.className.match(/language-(\w+)/);
+          if (match) langLabel = match[1];
+        }
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'my-3.5 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-900 text-slate-100 shadow-xs';
+
+        const header = document.createElement('div');
+        header.className = 'flex items-center justify-between px-4 py-2 bg-slate-800/90 border-b border-slate-700/80 text-xs text-slate-300';
+        header.innerHTML = `
+          <span class="font-mono uppercase tracking-wider text-[11px] text-slate-400">${escapeHtml(langLabel)}</span>
+          <button type="button" class="copy-code-btn flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-slate-700 text-slate-300 hover:text-white transition-colors cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>Copy</span>
+          </button>
+        `;
+
+        const btn = header.querySelector('.copy-code-btn');
+        btn.setAttribute('data-code', encodeURIComponent(codeText));
+        btn.setAttribute('onclick', 'copyCodeFromButton(this)');
+
+        const preClone = pre.cloneNode(true);
+        preClone.className = 'p-4 overflow-x-auto text-sm font-mono leading-relaxed m-0';
+
+        wrapper.appendChild(header);
+        wrapper.appendChild(preClone);
+        pre.replaceWith(wrapper);
+      });
+
+      return tempDiv.innerHTML;
+    }
+
+    function copyCodeFromButton(btnEl) {
+      const codeText = decodeURIComponent(btnEl.getAttribute('data-code'));
+      const tempTextarea = document.createElement('textarea');
+      tempTextarea.value = codeText;
+      tempTextarea.style.position = 'fixed';
+      tempTextarea.style.opacity = '0';
+      document.body.appendChild(tempTextarea);
+      tempTextarea.select();
+
+      try {
+        document.execCommand('copy');
+        const labelSpan = btnEl.querySelector('span');
+        labelSpan.textContent = 'Copied!';
+        showToast('Code copied to clipboard!');
+        setTimeout(() => {
+          labelSpan.textContent = 'Copy';
+        }, 2000);
+      } catch (err) {
+        showToast('Unable to copy code');
+      } finally {
+        document.body.removeChild(tempTextarea);
+      }
+    }
+
+    function scrollToBottom() {
+      const container = document.getElementById('chat-scroll-container');
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // Expose functions globally for inline HTML event handlers
+    window.toggleSidebar = toggleSidebar;
+    window.startNewChat = startNewChat;
+    window.toggleTheme = toggleTheme;
+    window.requestClearAllHistory = requestClearAllHistory;
+    window.closeConfirmModal = closeConfirmModal;
+    window.confirmClearAllHistory = confirmClearAllHistory;
+    window.useSuggestion = useSuggestion;
+    window.autoResizeTextarea = autoResizeTextarea;
+    window.handleInputKeydown = handleInputKeydown;
+    window.handleSendMessage = handleSendMessage;
+    window.loadChat = loadChat;
+    window.deleteChat = deleteChat;
+    window.copyCodeFromButton = copyCodeFromButton;
+
+    // Boot application
+    initApp();
+  </script>
+</body>
+</html>
